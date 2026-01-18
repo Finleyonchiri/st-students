@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - St. George Mixed Secondary School</title>
+    <!-- Firebase SDK v9 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+        import { getDatabase } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCdMwsWwRII2iu6agbYB5LzzdW3Mg5lzt4",
+            authDomain: "st-george-school-sikri.firebaseapp.com",
+            databaseURL: "https://st-george-school-sikri-default-rtdb.firebaseio.com",
+            projectId: "st-george-school-sikri",
+            storageBucket: "st-george-school-sikri.firebasestorage.app",
+            messagingSenderId: "910298300580",
+            appId: "1:910298300580:web:3c30daadc583e8916da631",
+            measurementId: "G-2WKGQTLFS3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        window.firebaseDatabase = database;
+    </script>
+    <style>
+        :root {
+            --primary-blue: #1a365d;
+            --secondary-blue: #2d50a1;
+            --accent-gold: #d4af37;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #495057;
+            --success-green: #28a745;
+            --warning-orange: #ffc107;
+            --danger-red: #dc3545;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.15);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.2);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            color: var(--dark-gray);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            padding: 15px 0;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .school-logo {
+            height: 40px;
+            width: auto;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .school-info h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .school-info p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: none;
+        }
+
+        .student-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .student-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .student-details {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @media (min-width: 768px) {
+            .header-container {
+                padding: 0 20px;
+                gap: 20px;
+            }
+
+            .school-logo {
+                height: 50px;
+            }
+
+            .school-info h1 {
+                font-size: 1.4rem;
+            }
+
+            .school-info p {
+                display: block;
+                font-size: 0.9rem;
+            }
+
+            .student-name {
+                font-size: 1.2rem;
+            }
+
+            .student-details {
+                font-size: 0.9rem;
+                gap: 10px;
+            }
+
+            .logout-btn {
+                padding: 8px 16px;
+                font-size: 0.9rem;
+                gap: 8px;
+            }
+        }
+
+        /* Main Content */
+        .main-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 12px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .main-container {
+                margin: 30px auto;
+                padding: 0 20px;
+                gap: 30px;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .main-container {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-3px);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                padding: 30px;
+                margin-bottom: 30px;
+            }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--medium-gray);
+            gap: 10px;
+        }
+
+        .card-title {
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (min-width: 768px) {
+            .card-title {
+                font-size: 1.4rem;
+            }
+        }
+
+        .card-title i {
+            color: var(--accent-gold);
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-left: 5px solid var(--primary-blue);
+        }
+
+        .profile-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (min-width: 600px) {
+            .profile-content {
+                grid-template-columns: 120px 1fr;
+                gap: 20px;
+                align-items: start;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .profile-content {
+                grid-template-columns: 150px 1fr;
+            }
+        }
+
+        .profile-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: var(--shadow-md);
+            margin: 0 auto;
+        }
+
+        @media (min-width: 600px) {
+            .profile-photo {
+                width: 120px;
+                height: 120px;
+                margin: 0;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .profile-photo {
+                width: 150px;
+                height: 150px;
+            }
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .profile-details {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .profile-details {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+        }
+
+        .detail-item {
+            padding: 12px;
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (min-width: 768px) {
+            .detail-item {
+                padding: 15px;
+            }
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--dark-gray);
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (min-width: 768px) {
+            .detail-label {
+                font-size: 0.85rem;
+                gap: 8px;
+                margin-bottom: 5px;
+            }
+        }
+
+        .detail-label i {
+            color: var(--secondary-blue);
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            color: var(--primary-blue);
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        @media (min-width: 768px) {
+            .detail-value {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Marks Card */
+        .marks-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -5px;
+            padding: 0 5px;
+        }
+
+        @media (min-width: 768px) {
+            .marks-container {
+                margin: 0;
+                padding: 0;
+            }
+        }
+
+        .marks-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+            font-size: 0.9rem;
+        }
+
+        @media (min-width: 768px) {
+            .marks-table {
+                min-width: 600px;
+                font-size: 1rem;
+            }
+        }
+
+        .marks-table th {
+            background: var(--primary-blue);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            font-size: 0.85rem;
+        }
+
+        @media (min-width: 768px) {
+            .marks-table th {
+                padding: 15px;
+                font-size: 0.95rem;
+            }
+        }
+
+        .marks-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--medium-gray);
+            font-size: 0.9rem;
+        }
+
+        @media (min-width: 768px) {
+            .marks-table td {
+                padding: 15px;
+            }
+        }
+
+        .marks-table tr:hover {
+            background: var(--light-gray);
+        }
+
+        .grade-cell {
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-align: center;
+            display: inline-block;
+            min-width: 55px;
+            font-size: 0.85rem;
+        }
+
+        @media (min-width: 768px) {
+            .grade-cell {
+                padding: 6px 12px;
+                min-width: 60px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .grade-ee { background: #d4edda; color: #155724; }
+        .grade-me { background: #fff3cd; color: #856404; }
+        .grade-ae { background: #f8d7da; color: #721c24; }
+
+        /* Quick Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+                margin-top: 20px;
+            }
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            border-top: 4px solid var(--secondary-blue);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: slideUpStat 0.6s ease-out;
+        }
+
+        @keyframes slideUpStat {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        @media (min-width: 768px) {
+            .stat-card {
+                padding: 20px;
+            }
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin: 8px 0;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        @media (min-width: 768px) {
+            .stat-value {
+                font-size: 2rem;
+                margin: 10px 0;
+            }
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--dark-gray);
+        }
+
+        @media (min-width: 768px) {
+            .stat-label {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Quick Stats Item */
+        .stat-item {
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(26, 54, 93, 0.05) 0%, rgba(45, 80, 161, 0.05) 100%);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            border-left: 3px solid var(--secondary-blue);
+            transition: var(--transition);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-item:hover {
+            background: linear-gradient(135deg, rgba(26, 54, 93, 0.1) 0%, rgba(45, 80, 161, 0.1) 100%);
+            transform: translateX(5px);
+        }
+
+        @media (min-width: 768px) {
+            .stat-item {
+                padding: 15px;
+            }
+        }
+
+        /* Exams Section */
+        .exam-item {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--accent-gold);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            animation: slideInExam 0.5s ease-out;
+        }
+
+        @keyframes slideInExam {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .exam-item {
+                padding: 20px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .exam-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-left-color: var(--secondary-blue);
+        }
+
+        .exam-item::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-gold), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .exam-item:hover::after {
+            opacity: 1;
+        }
+
+        .exam-header {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: start;
+        }
+
+        @media (min-width: 768px) {
+            .exam-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .exam-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+            grid-column: 1 / -1;
+        }
+
+        @media (min-width: 768px) {
+            .exam-title {
+                font-size: 1.2rem;
+                margin-bottom: 5px;
+                grid-column: auto;
+            }
+        }
+
+        .exam-subject {
+            font-size: 0.85rem;
+            color: var(--dark-gray);
+            background: var(--light-gray);
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        @media (min-width: 768px) {
+            .exam-subject {
+                font-size: 0.9rem;
+                padding: 4px 12px;
+            }
+        }
+
+        .exam-time {
+            text-align: right;
+        }
+
+        .exam-date {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            display: block;
+        }
+
+        @media (min-width: 768px) {
+            .exam-date {
+                font-size: 1rem;
+            }
+        }
+
+        .exam-timer {
+            font-size: 0.8rem;
+            color: var(--warning-orange);
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        @media (min-width: 768px) {
+            .exam-timer {
+                font-size: 0.9rem;
+                margin-top: 5px;
+            }
+        }
+
+        .exam-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+
+        @media (min-width: 768px) {
+            .exam-details {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+                margin-bottom: 15px;
+                font-size: 0.9rem;
+            }
+        }
+
+        .exam-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exam-detail i {
+            color: var(--secondary-blue);
+            width: 18px;
+            flex-shrink: 0;
+        }
+
+        @media (min-width: 768px) {
+            .exam-detail i {
+                width: 20px;
+            }
+        }
+
+        .exam-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        @media (min-width: 768px) {
+            .exam-actions {
+                gap: 10px;
+                margin-top: 15px;
+            }
+        }
+
+        .exam-btn {
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            flex: 1;
+            justify-content: center;
+            min-height: 36px;
+            position: relative;
+            overflow: hidden;
+            animation: slideUpBtn 0.5s ease-out;
+        }
+
+        @keyframes slideUpBtn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .exam-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .exam-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        @media (min-width: 600px) {
+            .exam-btn {
+                flex: 0 1 auto;
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .exam-btn {
+                padding: 8px 20px;
+                min-height: auto;
+            }
+        }
+
+        .exam-btn i {
+            display: none;
+        }
+
+        @media (min-width: 600px) {
+            .exam-btn i {
+                display: inline;
+            }
+        }
+
+        .exam-btn-attempt {
+            background: linear-gradient(135deg, var(--success-green), #20c997);
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .exam-btn-attempt:hover:not(:disabled) {
+            background: linear-gradient(135deg, #218838, #1aa179);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .exam-btn-attempt:disabled {
+            background: linear-gradient(135deg, #cccccc, #b3b3b3);
+            cursor: not-allowed;
+            opacity: 0.6;
+            box-shadow: none;
+        }
+
+        .exam-btn-view {
+            background: linear-gradient(135deg, var(--secondary-blue), #4c6ef5);
+            color: white;
+            box-shadow: 0 4px 15px rgba(45, 80, 161, 0.3);
+        }
+
+        .exam-btn-view:hover {
+            background: linear-gradient(135deg, #2541b2, #3d5aea);
+            box-shadow: 0 6px 20px rgba(45, 80, 161, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .exam-btn-past-exam {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            cursor: not-allowed;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        .exam-btn-past-exam:hover {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: var(--dark-gray);
+        }
+
+        @media (min-width: 768px) {
+            .empty-state {
+                padding: 40px 20px;
+            }
+        }
+
+        .empty-state i {
+            font-size: 2rem;
+            color: var(--medium-gray);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        @media (min-width: 768px) {
+            .empty-state i {
+                font-size: 3rem;
+                margin-bottom: 15px;
+            }
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        @media (min-width: 768px) {
+            .empty-state p {
+                font-size: 1rem;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .loading {
+                padding: 40px;
+            }
+        }
+
+        .spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--medium-gray);
+            border-top-color: var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @media (min-width: 768px) {
+            .spinner {
+                width: 40px;
+                height: 40px;
+                border: 4px solid var(--medium-gray);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary-blue);
+            color: white;
+            padding: 15px 0;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            .footer {
+                padding: 20px 0;
+                margin-top: 50px;
+            }
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+            font-size: 0.85rem;
+        }
+
+        @media (min-width: 768px) {
+            .footer-content {
+                padding: 0 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Term Selector */
+        .term-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        @media (min-width: 768px) {
+            .term-selector {
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+        }
+
+        .term-select {
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--medium-gray);
+            background: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 140px;
+        }
+
+        @media (min-width: 768px) {
+            .term-select {
+                padding: 8px 16px;
+                font-size: 0.9rem;
+                min-width: 180px;
+            }
+        }
+
+        .term-select:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+        }
+
+        .term-info {
+            font-size: 0.8rem;
+            color: var(--dark-gray);
+            margin-top: 8px;
+            padding: 8px;
+            background: var(--light-gray);
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .term-info {
+                font-size: 0.9rem;
+                margin-top: 10px;
+                padding: 10px;
+            }
+        }
+
+        .term-info.show {
+            display: block;
+        }
+
+        /* Subject abbreviations */
+        .subject-abbr {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .student-info {
+                text-align: center;
+            }
+
+            .student-details {
+                justify-content: center;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .profile-content {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-photo {
+                width: 120px;
+                height: 120px;
+            }
+
+            .exam-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .exam-time {
+                text-align: left;
+            }
+
+            .exam-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-title {
+                font-size: 1.2rem;
+            }
+
+            .exam-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-success { color: var(--success-green); }
+        .text-warning { color: var(--warning-orange); }
+        .text-danger { color: var(--danger-red); }
+        .text-primary { color: var(--primary-blue); }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            animation: slideInBadge 0.5s ease;
+        }
+
+        @keyframes slideInBadge {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .badge-active { 
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-left: 3px solid #28a745;
+        }
+
+        .badge-inactive { 
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-left: 3px solid #dc3545;
+        }
+
+        .badge-upcoming { 
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            color: #856404;
+            border-left: 3px solid #ffc107;
+        }
+
+        .badge-ongoing { 
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+            border-left: 3px solid #17a2b8;
+        }
+        
+        /* Welcome Section */
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .welcome-card {
+                padding: 30px;
+                margin-bottom: 30px;
+            }
+        }
+
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-greeting {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .welcome-greeting {
+                font-size: 2rem;
+                margin-bottom: 10px;
+            }
+        }
+
+        .welcome-message {
+            font-size: 0.95rem;
+            opacity: 0.95;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        @media (min-width: 768px) {
+            .welcome-message {
+                font-size: 1rem;
+                margin-bottom: 20px;
+            }
+        }
+
+        .welcome-motivate {
+            font-size: 0.9rem;
+            font-style: italic;
+            opacity: 0.85;
+            border-left: 3px solid var(--accent-gold);
+            padding-left: 12px;
+        }
+
+        /* Quick Focus Section */
+        .quick-focus {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .quick-focus {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+                margin-bottom: 30px;
+            }
+        }
+
+        .focus-item {
+            background: white;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            cursor: pointer;
+            border-top: 3px solid var(--primary-blue);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInScale 0.6s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .focus-item {
+                padding: 15px;
+            }
+        }
+
+        .focus-item:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: var(--shadow-md);
+            background: linear-gradient(135deg, white, rgba(45, 80, 161, 0.05));
+            border-top-color: var(--secondary-blue);
+        }
+
+        .focus-icon {
+            font-size: 1.8rem;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+            display: block;
+            transition: var(--transition);
+        }
+
+        .focus-item:hover .focus-icon {
+            transform: scale(1.2) rotate(5deg);
+            color: var(--secondary-blue);
+        }
+
+        .focus-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--dark-gray);
+        }
+
+        @media (min-width: 768px) {
+            .focus-label {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Exam History Section */
+        .exam-history-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .exam-history-container {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 30px;
+            }
+        }
+
+        .exam-history-card {
+            background: white;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            animation: slideInHistory 0.6s ease-out;
+        }
+
+        @keyframes slideInHistory {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .exam-history-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-5px);
+        }
+
+        .exam-history-card.past-exams {
+            animation-delay: 0.1s;
+        }
+
+        .exam-history-card.missed-exams {
+            animation-delay: 0.2s;
+        }
+
+        .exam-history-card.attempted-exams {
+            animation-delay: 0.3s;
+        }
+
+        .exam-history-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .exam-history-card.past-exams .exam-history-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .exam-history-card.missed-exams .exam-history-header {
+            background: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);
+        }
+
+        .exam-history-card.attempted-exams .exam-history-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .exam-history-icon {
+            font-size: 1.3rem;
+        }
+
+        .exam-history-body {
+            padding: 15px;
+            max-height: 350px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--secondary-blue) var(--light-gray);
+        }
+
+        .exam-history-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .exam-history-body::-webkit-scrollbar-track {
+            background: var(--light-gray);
+        }
+
+        .exam-history-body::-webkit-scrollbar-thumb {
+            background: var(--secondary-blue);
+            border-radius: 3px;
+        }
+
+        .exam-history-body::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-blue);
+        }
+
+        @media (min-width: 768px) {
+            .exam-history-body {
+                padding: 20px;
+            }
+        }
+
+        .exam-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.9rem;
+            transition: var(--transition);
+            animation: fadeInLeft 0.5s ease-out;
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .exam-history-item:hover {
+            background: var(--light-gray);
+            padding-left: 5px;
+            padding-right: 5px;
+        }
+
+        .exam-history-item:last-child {
+            border-bottom: none;
+        }
+
+        .exam-history-title {
+            font-weight: 600;
+            color: var(--primary-blue);
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .exam-history-date {
+            font-size: 0.8rem;
+            color: var(--dark-gray);
+            white-space: nowrap;
+            background: var(--light-gray);
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .exam-history-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            margin-left: 5px;
+        }
+
+        .badge-passed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-skipped {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .exam-history-empty {
+            text-align: center;
+            padding: 20px 10px;
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .exam-history-empty i {
+            font-size: 2rem;
+            color: var(--light-gray);
+            display: block;
+            margin-bottom: 8px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Past Exam Disabled State */
+        .exam-btn-past-exam {
+            background: #6c757d;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        .exam-btn-past-exam:hover {
+            background: #6c757d;
+        }
+
+        .exam-btn-past-exam::after {
+            content: ' (Ended)';
+            margin-left: 4px;
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            margin-top: 8px;
+            height: 4px;
+            background: var(--light-gray);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-green), var(--accent-gold));
+            animation: slideRight 1.5s ease-out;
+        }
+
+        @keyframes slideRight {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-section">
+                <img src="https://sgmss.sc.ke/wp-content/uploads/elementor/thumbs/PNG-Logo-qchy02pckq3s0vk60xdmatrc6m4wqee1pn7vw5dkw0.png" 
+                     alt="School Logo" 
+                     class="school-logo">
+                <div class="school-info">
+                    <h1>St. George Mixed Secondary School</h1>
+                    <p>"Our Light Shines" - Student Portal</p>
+                </div>
+            </div>
+            <div class="student-info">
+                <div class="student-name" id="studentName">Loading...</div>
+                <div class="student-details">
+                    <span id="studentAdmission">ADM-XXXX-XXX</span>
+                    <span>•</span>
+                    <span id="studentGrade">Grade X</span>
+                    <span>•</span>
+                    <span id="studentStream">Stream</span>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Welcome Card -->
+        <div class="welcome-card">
+            <div class="welcome-content">
+                <div class="welcome-greeting" id="welcomeGreeting">
+                    <i class="fas fa-star"></i>
+                    <span>Welcome back!</span>
+                </div>
+                <div class="welcome-message" id="welcomeMessage">
+                    You're doing great! Keep up the momentum with your studies.
+                </div>
+                <div class="quick-focus" id="quickFocus">
+                    <!-- Quick focus items will be loaded here -->
+                </div>
+                <div class="welcome-motivate" id="motivateText">
+                    "Success is not final, failure is not fatal: it is the courage to continue that counts." - Winston Churchill
+                </div>
+            </div>
+        </div>
+
+        <!-- Exam History Section -->
+        <div class="exam-history-container" id="examHistoryContainer">
+            <!-- Exam history cards will be loaded here -->
+        </div>
+
+        <!-- Left Column -->
+        <div class="left-column">
+            <!-- Profile Card -->
+            <div class="card profile-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-user-graduate"></i> Student Profile
+                    </h2>
+                    <div class="badge badge-active" id="statusBadge">Active</div>
+                </div>
+                <div class="profile-content" id="profileContent">
+                    <!-- Profile content will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Academic Performance -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-chart-line"></i> Academic Performance
+                    </h2>
+                    <div class="term-selector">
+                        <select id="termSelect" class="term-select">
+                            <option value="term1">Term 1</option>
+                            <option value="term2">Term 2</option>
+                            <option value="term3">Term 3</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="term-info" id="termInfo">
+                    <!-- Term information will be shown here -->
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Overall Average</div>
+                        <div class="stat-value" id="overallAverage">--</div>
+                        <div class="stat-label" id="overallGrade">Grade</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Best Subject</div>
+                        <div class="stat-value" id="bestSubject">--</div>
+                        <div class="stat-label" id="bestSubjectScore">Score</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Subjects</div>
+                        <div class="stat-value" id="totalSubjects">0</div>
+                        <div class="stat-label">Registered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Position</div>
+                        <div class="stat-value" id="classPosition">--</div>
+                        <div class="stat-label">In Class</div>
+                    </div>
+                </div>
+
+                <div class="marks-container">
+                    <table class="marks-table" id="marksTable">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>CAT Score</th>
+                                <th>CAT Grade</th>
+                                <th>Final Exam</th>
+                                <th>Final Grade</th>
+                                <th>GPA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marksTableBody">
+                            <!-- Marks will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+            <!-- Quick Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-tachometer-alt"></i> Quick Stats
+                    </h2>
+                </div>
+                <div class="quick-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">
+                            <i class="fas fa-calendar"></i> Upcoming Exams
+                        </div>
+                        <div class="stat-value text-primary" id="upcomingExamsCount">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">
+                            <i class="fas fa-book"></i> Assignments Due
+                        </div>
+                        <div class="stat-value text-warning" id="assignmentsDue">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">
+                            <i class="fas fa-bell"></i> Notifications
+                        </div>
+                        <div class="stat-value text-primary" id="notificationsCount">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upcoming Exams -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-calendar-alt"></i> Upcoming Exams
+                    </h2>
+                    <span class="badge badge-upcoming" id="examsCountBadge">0</span>
+                </div>
+                <div class="exams-list" id="examsList">
+                    <!-- Exams will be loaded here -->
+                </div>
+            </div>
+
+            <!-- School Information -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-info-circle"></i> School Information
+                    </h2>
+                </div>
+                <div class="school-info-content">
+                    <div class="info-item">
+                        <div class="info-label">School Contact</div>
+                        <div class="info-value">+254 724 553 061</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Email</div>
+                        <div class="info-value">stgeorgesmixed56@gmail.com</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Academic Year</div>
+                        <div class="info-value">2026</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2026 St. George Mixed Secondary School. All rights reserved.</p>
+            <p>Student Portal v1.0 • Last Login: <span id="lastLoginTime">--</span></p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { ref, get } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
+
+        // DOM Elements
+        const studentName = document.getElementById('studentName');
+        const studentAdmission = document.getElementById('studentAdmission');
+        const studentGrade = document.getElementById('studentGrade');
+        const studentStream = document.getElementById('studentStream');
+        const statusBadge = document.getElementById('statusBadge');
+        const profileContent = document.getElementById('profileContent');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const marksTableBody = document.getElementById('marksTableBody');
+        const overallAverage = document.getElementById('overallAverage');
+        const overallGrade = document.getElementById('overallGrade');
+        const bestSubject = document.getElementById('bestSubject');
+        const bestSubjectScore = document.getElementById('bestSubjectScore');
+        const totalSubjects = document.getElementById('totalSubjects');
+        const classPosition = document.getElementById('classPosition');
+        const upcomingExamsCount = document.getElementById('upcomingExamsCount');
+        const assignmentsDue = document.getElementById('assignmentsDue');
+        const notificationsCount = document.getElementById('notificationsCount');
+        const examsList = document.getElementById('examsList');
+        const examsCountBadge = document.getElementById('examsCountBadge');
+        const lastLoginTime = document.getElementById('lastLoginTime');
+        const termSelect = document.getElementById('termSelect');
+        const termInfo = document.getElementById('termInfo');
+        const welcomeGreeting = document.getElementById('welcomeGreeting');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const quickFocus = document.getElementById('quickFocus');
+        const examHistoryContainer = document.getElementById('examHistoryContainer');
+
+        // Subject abbreviations for display
+        const subjectAbbreviations = {
+            'Mathematics': 'Math',
+            'Physics': 'Phy',
+            'Chemistry': 'Chem',
+            'Biology': 'Bio',
+            'Geography': 'Geo',
+            'History': 'Hist',
+            'English': 'Eng',
+            'Kiswahili': 'Kisw',
+            'CRE': 'CRE',
+            'IRE': 'IRE',
+            'Home Science': 'H. Sci',
+            'Business Studies': 'Bus. Stud',
+            'Agriculture': 'Agric',
+            'Computer Studies': 'Comp'
+        };
+
+        // Global Variables
+        let currentStudent = null;
+        let studentMarks = [];
+        let studentExams = [];
+        let allExams = [];
+        let currentTerm = 'term1';
+        let examTimers = {};
+        let classPositionData = null;
+
+        // Check if student is logged in
+        document.addEventListener('DOMContentLoaded', async function() {
+            const studentData = sessionStorage.getItem('student');
+            
+            if (!studentData) {
+                alert('Please login first');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            currentStudent = JSON.parse(studentData);
+            updateWelcomeGreeting();
+            await loadStudentData();
+            await loadStudentMarks(currentTerm);
+            await loadClassPosition(); // Load realistic class position
+            await loadUpcomingExams();
+            await loadExamHistory();
+            updateUI();
+            setupEventListeners();
+        });
+
+        // Update welcome greeting and motivational message
+        function updateWelcomeGreeting() {
+            const hour = new Date().getHours();
+            let greeting = 'Welcome back!';
+            let icon = 'fa-star';
+            let message = `You're doing great! Keep up the momentum with your studies.`;
+
+            if (hour < 12) {
+                greeting = 'Good morning!';
+                icon = 'fa-sun';
+                message = `Start your day strong with focused study sessions!`;
+            } else if (hour < 18) {
+                greeting = 'Good afternoon!';
+                icon = 'fa-cloud-sun';
+                message = `Keep pushing! You're making excellent progress.`;
+            } else {
+                greeting = 'Good evening!';
+                icon = 'fa-moon';
+                message = `Great work today! Review your notes before bed.`;
+            }
+
+            welcomeGreeting.innerHTML = `<i class="fas ${icon}"></i><span>${greeting} ${currentStudent.fullName.split(' ')[0]}!</span>`;
+            welcomeMessage.textContent = message;
+
+            // Load quick focus items
+            quickFocus.innerHTML = `
+                <div class="focus-item" onclick="document.getElementById('termSelect').focus();">
+                    <i class="focus-icon fas fa-chart-bar"></i>
+                    <div class="focus-label">View Marks</div>
+                </div>
+                <div class="focus-item" onclick="document.querySelector('.exam-btn-attempt:not(:disabled)') && document.querySelector('.exam-btn-attempt:not(:disabled)').click();">
+                    <i class="focus-icon fas fa-pencil-alt"></i>
+                    <div class="focus-label">Take Exam</div>
+                </div>
+                <div class="focus-item" onclick="document.querySelector('html').scrollIntoView({behavior: 'smooth'});">
+                    <i class="focus-icon fas fa-book"></i>
+                    <div class="focus-label">Study Guide</div>
+                </div>
+                <div class="focus-item" onclick="document.getElementById('logoutBtn').click();">
+                    <i class="focus-icon fas fa-sign-out-alt"></i>
+                    <div class="focus-label">Logout</div>
+                </div>
+            `;
+        }
+
+        // Load student data from Firebase
+        async function loadStudentData() {
+            try {
+                // Update header with basic info
+                studentName.textContent = currentStudent.fullName;
+                studentAdmission.textContent = currentStudent.admissionNumber;
+                studentGrade.textContent = `Grade ${currentStudent.grade}`;
+                studentStream.textContent = currentStudent.stream;
+                
+                // Update status badge
+                if (currentStudent.status === 'active') {
+                    statusBadge.className = 'badge badge-active';
+                    statusBadge.textContent = 'Active';
+                } else {
+                    statusBadge.className = 'badge badge-inactive';
+                    statusBadge.textContent = 'Inactive';
+                }
+
+                // Load profile content
+                const profileHTML = `
+                    <div>
+                        <img src="${currentStudent.photoUrl || 'https://i.ibb.co/jZzKKhhx/OIP.webp'}" 
+                             alt="Student Photo" 
+                             class="profile-photo"
+                             onerror="this.src='https://i.ibb.co/jZzKKhhx/OIP.webp'">
+                    </div>
+                    <div class="profile-details">
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-id-card"></i> Admission Number
+                            </div>
+                            <div class="detail-value">${currentStudent.admissionNumber}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-birthday-cake"></i> Date of Birth
+                            </div>
+                            <div class="detail-value">${formatDate(currentStudent.dateOfBirth)}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-venus-mars"></i> Gender
+                            </div>
+                            <div class="detail-value">${currentStudent.gender}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-flag"></i> Nationality
+                            </div>
+                            <div class="detail-value">${currentStudent.nationality}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-map-marker-alt"></i> Address
+                            </div>
+                            <div class="detail-value">${currentStudent.address}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-users"></i> Parent/Guardian
+                            </div>
+                            <div class="detail-value">${currentStudent.parentName}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-phone"></i> Parent Contact
+                            </div>
+                            <div class="detail-value">${currentStudent.parentPhone}</div>
+                        </div>
+                    </div>
+                `;
+                
+                profileContent.innerHTML = profileHTML;
+
+                // Update last login time
+                const lastLogin = sessionStorage.getItem('lastLogin');
+                if (lastLogin) {
+                    const loginDate = new Date(lastLogin);
+                    lastLoginTime.textContent = loginDate.toLocaleString();
+                }
+
+            } catch (error) {
+                console.error('Error loading student data:', error);
+                showError('Error loading student profile');
+            }
+        }
+
+        // Load student marks from Firebase
+        async function loadStudentMarks(term = 'term1') {
+            try {
+                const db = window.firebaseDatabase;
+                const grade = currentStudent.grade.toLowerCase();
+                const stream = currentStudent.stream.toLowerCase();
+                const studentId = currentStudent.admissionNumber;
+                
+                // Build the path: marks/grade/stream/subject/term/studentId
+                const marksRef = ref(db, `marks/${grade}/${stream}`);
+                const marksSnapshot = await get(marksRef);
+                
+                if (!marksSnapshot.exists()) {
+                    showTermInfo(`No marks recorded for ${getTermName(term)} yet`);
+                    marksTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <i class="fas fa-chart-bar"></i>
+                                <p>No marks recorded yet for ${getTermName(term)}</p>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Reset statistics
+                    resetStatistics();
+                    return;
+                }
+
+                const marksData = marksSnapshot.val();
+                studentMarks = [];
+                let totalScore = 0;
+                let subjectCount = 0;
+                let highestScore = 0;
+                let bestSub = '';
+                let hasDataForTerm = false;
+
+                // Clear table
+                marksTableBody.innerHTML = '';
+
+                // Iterate through subjects
+                for (const subject in marksData) {
+                    const termData = marksData[subject];
+                    const selectedTermData = termData[term] || {};
+                    const studentMark = selectedTermData[studentId];
+
+                    if (studentMark) {
+                        hasDataForTerm = true;
+                        const shortSubject = subjectAbbreviations[subject] || subject;
+                        
+                        studentMarks.push({
+                            subject: subject,
+                            shortSubject: shortSubject,
+                            cat: studentMark.cat || 0,
+                            catGrade: parseGrade(studentMark.catGrade),
+                            final: studentMark.final || 0,
+                            finalGrade: parseGrade(studentMark.finalGrade)
+                        });
+
+                        // Calculate statistics
+                        const finalScore = studentMark.final || 0;
+                        totalScore += finalScore;
+                        subjectCount++;
+
+                        if (finalScore > highestScore) {
+                            highestScore = finalScore;
+                            bestSub = shortSubject;
+                        }
+
+                        // Add row to table
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td><strong>${shortSubject}</strong></td>
+                            <td>${studentMark.cat || '--'}</td>
+                            <td><span class="grade-cell ${getGradeClass(parseGrade(studentMark.catGrade)?.code)}">
+                                ${parseGrade(studentMark.catGrade)?.code || '--'}
+                            </span></td>
+                            <td>${studentMark.final || '--'}</td>
+                            <td><span class="grade-cell ${getGradeClass(parseGrade(studentMark.finalGrade)?.code)}">
+                                ${parseGrade(studentMark.finalGrade)?.code || '--'}
+                            </span></td>
+                            <td><strong>${parseGrade(studentMark.finalGrade)?.gpa || '--'}</strong></td>
+                        `;
+                        marksTableBody.appendChild(row);
+                    }
+                }
+
+                if (hasDataForTerm) {
+                    hideTermInfo();
+                    
+                    // Update statistics
+                    if (subjectCount > 0) {
+                        const average = Math.round(totalScore / subjectCount);
+                        overallAverage.textContent = average;
+                        overallGrade.textContent = getGradeFromScore(average);
+                        bestSubject.textContent = bestSub || '--';
+                        bestSubjectScore.textContent = highestScore ? `${highestScore}%` : '--';
+                        totalSubjects.textContent = subjectCount;
+                        
+                        // Update class position if available
+                        if (classPositionData && classPositionData.position) {
+                            updateClassPositionDisplay();
+                        }
+                    } else {
+                        resetStatistics();
+                    }
+                } else {
+                    showTermInfo(`No marks uploaded for ${getTermName(term)} yet`);
+                    marksTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <i class="fas fa-chart-bar"></i>
+                                <p>No marks recorded yet for ${getTermName(term)}</p>
+                            </td>
+                        </tr>
+                    `;
+                    resetStatistics();
+                }
+
+            } catch (error) {
+                console.error('Error loading marks:', error);
+                showTermInfo('Error loading marks. Please try again.');
+                marksTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Error loading marks. Please try again.</p>
+                        </td>
+                    </tr>
+                `;
+                resetStatistics();
+            }
+        }
+
+        // Load realistic class position based on marks
+        async function loadClassPosition() {
+            try {
+                const db = window.firebaseDatabase;
+                const grade = currentStudent.grade.toLowerCase();
+                const stream = currentStudent.stream.toLowerCase();
+                const studentId = currentStudent.admissionNumber;
+                
+                // Get all students in the same grade and stream
+                const studentsRef = ref(db, `students/${grade}/${stream}`);
+                const studentsSnapshot = await get(studentsRef);
+                
+                if (!studentsSnapshot.exists()) {
+                    classPositionData = { position: '--', total: '--' };
+                    return;
+                }
+
+                const studentsData = studentsSnapshot.val();
+                const allStudents = [];
+                
+                // Collect all student data
+                for (const studentKey in studentsData) {
+                    const student = studentsData[studentKey];
+                    if (student.status === 'active') {
+                        allStudents.push({
+                            id: student.admissionNumber,
+                            name: student.fullName,
+                            average: 0,
+                            subjects: 0,
+                            totalMarks: 0
+                        });
+                    }
+                }
+
+                // Get marks for all subjects and calculate averages
+                const marksRef = ref(db, `marks/${grade}/${stream}`);
+                const marksSnapshot = await get(marksRef);
+                
+                if (marksSnapshot.exists()) {
+                    const marksData = marksSnapshot.val();
+                    
+                    // Calculate average for each student
+                    allStudents.forEach(student => {
+                        let totalScore = 0;
+                        let subjectCount = 0;
+                        
+                        for (const subject in marksData) {
+                            const termData = marksData[subject];
+                            const term1Data = termData.term1 || {};
+                            const studentMark = term1Data[student.id];
+                            
+                            if (studentMark && studentMark.final) {
+                                totalScore += studentMark.final;
+                                subjectCount++;
+                            }
+                        }
+                        
+                        if (subjectCount > 0) {
+                            student.average = Math.round(totalScore / subjectCount);
+                            student.totalMarks = totalScore;
+                            student.subjects = subjectCount;
+                        }
+                    });
+
+                    // Sort students by average (descending)
+                    allStudents.sort((a, b) => b.average - a.average);
+                    
+                    // Find current student's position
+                    const studentIndex = allStudents.findIndex(s => s.id === studentId);
+                    
+                    if (studentIndex !== -1) {
+                        classPositionData = {
+                            position: studentIndex + 1,
+                            total: allStudents.length,
+                            average: allStudents[studentIndex].average
+                        };
+                    } else {
+                        classPositionData = { position: '--', total: allStudents.length };
+                    }
+                } else {
+                    classPositionData = { position: '--', total: allStudents.length };
+                }
+                
+                updateClassPositionDisplay();
+                
+            } catch (error) {
+                console.error('Error loading class position:', error);
+                classPositionData = { position: '--', total: '--' };
+            }
+        }
+
+        // Update class position display
+        function updateClassPositionDisplay() {
+            if (classPositionData && classPositionData.position !== '--') {
+                const suffix = getNumberSuffix(classPositionData.position);
+                classPosition.textContent = `${classPositionData.position}${suffix} of ${classPositionData.total}`;
+            } else {
+                classPosition.textContent = '--';
+            }
+        }
+
+        // Load upcoming exams from Firebase
+        async function loadUpcomingExams() {
+            try {
+                const db = window.firebaseDatabase;
+                const grade = `Grade ${currentStudent.grade.charAt(0).toUpperCase() + currentStudent.grade.slice(1)}`;
+                const examsRef = ref(db, `exam/${grade}`);
+                const examsSnapshot = await get(examsRef);
+                
+                if (!examsSnapshot.exists()) {
+                    examsList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-times"></i>
+                            <p>No upcoming exams scheduled</p>
+                        </div>
+                    `;
+                    examsCountBadge.textContent = '0';
+                    upcomingExamsCount.textContent = '0';
+                    return;
+                }
+
+                const examsData = examsSnapshot.val();
+                studentExams = [];
+                allExams = [];
+                let upcomingCount = 0;
+                let examsHTML = '';
+
+                // Clear existing timers
+                for (const timerId in examTimers) {
+                    clearInterval(examTimers[timerId]);
+                }
+                examTimers = {};
+
+                for (const examId in examsData) {
+                    const exam = examsData[examId];
+                    if (exam.status === 'published') {
+                        const examDate = new Date(exam.date);
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        
+                        // Store all exams for history
+                        allExams.push({
+                            ...exam,
+                            id: examId
+                        });
+                        
+                        // Check if exam is today or in the future
+                        if (examDate >= today) {
+                            studentExams.push({
+                                ...exam,
+                                id: examId
+                            });
+                            upcomingCount++;
+                            
+                            const examDateTime = new Date(`${exam.date}T${exam.time}`);
+                            const now = new Date();
+                            const timeDiff = examDateTime - now;
+                            
+                            let examStatus = 'upcoming';
+                            let statusText = 'Upcoming';
+                            let timerText = '';
+                            let isDisabled = timeDiff > 0;
+                            
+                            if (timeDiff > 0) {
+                                // Exam is in the future
+                                const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+                                const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                                
+                                if (days > 0) {
+                                    timerText = `Starts in ${days} day${days > 1 ? 's' : ''}`;
+                                } else if (hours > 0) {
+                                    timerText = `Starts in ${hours} hour${hours > 1 ? 's' : ''}`;
+                                } else {
+                                    timerText = 'Starts soon';
+                                }
+                            } else {
+                                // Exam is today or ongoing
+                                const endTime = new Date(examDateTime.getTime() + (exam.duration * 60000));
+                                if (now < endTime) {
+                                    examStatus = 'ongoing';
+                                    statusText = 'Ongoing';
+                                    timerText = 'Ending soon';
+                                    isDisabled = false;
+                                } else {
+                                    // Exam has ended - mark as past
+                                    isDisabled = true;
+                                }
+                            }
+                            
+                            const shortSubject = subjectAbbreviations[exam.subject] || exam.subject;
+                            
+                            examsHTML += `
+                                <div class="exam-item" data-exam-id="${examId}">
+                                    <div class="exam-header">
+                                        <div>
+                                            <div class="exam-title">${exam.title}</div>
+                                            <span class="exam-subject">${shortSubject}</span>
+                                            <span class="badge ${examStatus === 'ongoing' ? 'badge-ongoing' : 'badge-upcoming'}">
+                                                ${statusText}
+                                            </span>
+                                        </div>
+                                        <div class="exam-time">
+                                            <span class="exam-date">${formatDate(exam.date)}</span>
+                                            <div class="exam-timer" id="timer-${examId}">${timerText}</div>
+                                        </div>
+                                    </div>
+                                    <div class="exam-details">
+                                        <div class="exam-detail">
+                                            <i class="fas fa-book"></i>
+                                            <span>${shortSubject}</span>
+                                        </div>
+                                        <div class="exam-detail">
+                                            <i class="fas fa-clock"></i>
+                                            <span>${exam.time} • ${exam.duration} mins</span>
+                                        </div>
+                                        <div class="exam-detail">
+                                            <i class="fas fa-file-alt"></i>
+                                            <span>${exam.questions?.length || 0} questions</span>
+                                        </div>
+                                        <div class="exam-detail">
+                                            <i class="fas fa-star"></i>
+                                            <span>${exam.totalMarks || 100} marks</span>
+                                        </div>
+                                    </div>
+                                    <div class="exam-actions">
+                                        <button class="exam-btn ${isDisabled ? 'exam-btn-past-exam' : 'exam-btn-attempt'}" 
+                                                data-exam-id="${examId}"
+                                                ${isDisabled ? 'disabled title="This exam has ended and cannot be attempted"' : ''}>
+                                            <i class="fas fa-play-circle"></i>
+                                            ${isDisabled && !examStatus.includes('ongoing') ? 'Exam Ended' : (timeDiff > 0 ? 'Not Started' : 'Attempt Exam')}
+                                        </button>
+                                        <button class="exam-btn exam-btn-view" data-exam-id="${examId}">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            // Start timer for this exam
+                            startExamTimer(examId, examDateTime, exam.duration);
+                        }
+                    }
+                }
+
+                if (examsHTML === '') {
+                    examsList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-calendar-times"></i>
+                            <p>No upcoming exams scheduled</p>
+                        </div>
+                    `;
+                    examsCountBadge.textContent = '0';
+                    upcomingExamsCount.textContent = '0';
+                } else {
+                    examsList.innerHTML = examsHTML;
+                    examsCountBadge.textContent = upcomingCount.toString();
+                    upcomingExamsCount.textContent = upcomingCount.toString();
+                    
+                    // Add event listeners to exam buttons
+                    document.querySelectorAll('.exam-btn-attempt').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const examId = this.getAttribute('data-exam-id');
+                            attemptExam(examId);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.exam-btn-view').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const examId = this.getAttribute('data-exam-id');
+                            viewExamDetails(examId);
+                        });
+                    });
+                }
+
+                // Update notifications count
+                notificationsCount.textContent = upcomingCount;
+                assignmentsDue.textContent = upcomingCount;
+
+            } catch (error) {
+                console.error('Error loading exams:', error);
+                examsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Error loading exams</p>
+                    </div>
+                `;
+                examsCountBadge.textContent = '0';
+                upcomingExamsCount.textContent = '0';
+            }
+        }
+
+        // Start timer for an exam
+        function startExamTimer(examId, examDateTime, duration) {
+            const timerElement = document.getElementById(`timer-${examId}`);
+            const attemptButton = document.querySelector(`.exam-btn-attempt[data-exam-id="${examId}"]`);
+            
+            if (!timerElement) return;
+            
+            examTimers[examId] = setInterval(() => {
+                const now = new Date();
+                const timeDiff = examDateTime - now;
+                
+                if (timeDiff > 0) {
+                    // Exam hasn't started yet
+                    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+                    
+                    if (days > 0) {
+                        timerElement.textContent = `Starts in ${days} day${days > 1 ? 's' : ''}`;
+                    } else if (hours > 0) {
+                        timerElement.textContent = `Starts in ${hours} hour${hours > 1 ? 's' : ''} ${minutes} min${minutes > 1 ? 's' : ''}`;
+                    } else if (minutes > 0) {
+                        timerElement.textContent = `Starts in ${minutes} minute${minutes > 1 ? 's' : ''}`;
+                    } else {
+                        timerElement.textContent = 'Starts in less than a minute';
+                    }
+                    
+                    // Disable attempt button
+                    if (attemptButton) {
+                        attemptButton.disabled = true;
+                        attemptButton.innerHTML = '<i class="fas fa-play-circle"></i> Not Started';
+                    }
+                } else {
+                    // Exam has started or is ongoing
+                    const endTime = new Date(examDateTime.getTime() + (duration * 60000));
+                    const timeLeft = endTime - now;
+                    
+                    if (timeLeft > 0) {
+                        // Exam is ongoing
+                        const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
+                        const minutesLeft = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                        
+                        if (hoursLeft > 0) {
+                            timerElement.textContent = `${hoursLeft} hour${hoursLeft > 1 ? 's' : ''} ${minutesLeft} min${minutesLeft > 1 ? 's' : ''} left`;
+                        } else {
+                            timerElement.textContent = `${minutesLeft} minute${minutesLeft > 1 ? 's' : ''} left`;
+                        }
+                        
+                        // Enable attempt button
+                        if (attemptButton) {
+                            attemptButton.disabled = false;
+                            attemptButton.innerHTML = '<i class="fas fa-play-circle"></i> Attempt Exam';
+                        }
+                    } else {
+                        // Exam has ended
+                        timerElement.textContent = 'Exam Ended';
+                        timerElement.style.color = 'var(--danger-red)';
+                        
+                        // Disable attempt button
+                        if (attemptButton) {
+                            attemptButton.disabled = true;
+                            attemptButton.innerHTML = '<i class="fas fa-times-circle"></i> Exam Ended';
+                        }
+                        
+                        // Clear timer
+                        clearInterval(examTimers[examId]);
+                        delete examTimers[examId];
+                    }
+                }
+            }, 60000); // Update every minute
+            
+            // Initial update
+            examTimers[examId]();
+        }
+
+        // Load exam history (past, missed, and attempted exams)
+        async function loadExamHistory() {
+            try {
+                const db = window.firebaseDatabase;
+                const grade = `Grade ${currentStudent.grade.charAt(0).toUpperCase() + currentStudent.grade.slice(1)}`;
+                const stream = currentStudent.stream.toLowerCase();
+                const studentId = currentStudent.admissionNumber;
+
+                // Get submitted exams
+                const submissionsRef = ref(db, `submissions/${grade}/${stream}/${studentId}`);
+                const submissionsSnapshot = await get(submissionsRef);
+                const submissions = submissionsSnapshot.exists() ? submissionsSnapshot.val() : {};
+
+                // Get attempts
+                const attemptsRef = ref(db, `attempts/${grade}/${stream}/${studentId}`);
+                const attemptsSnapshot = await get(attemptsRef);
+                const attempts = attemptsSnapshot.exists() ? attemptsSnapshot.val() : {};
+
+                // Categorize exams
+                const pastExams = [];
+                const missedExams = [];
+                const attemptedExams = [];
+
+                const now = new Date();
+
+                for (const exam of allExams) {
+                    const examDateTime = new Date(`${exam.date}T${exam.time}`);
+                    const endTime = new Date(examDateTime.getTime() + (exam.duration * 60000));
+
+                    if (endTime < now) {
+                        // Exam has ended
+                        if (submissions[exam.id]) {
+                            // Student attempted this exam
+                            attemptedExams.push({
+                                ...exam,
+                                attempted: true,
+                                submittedAt: submissions[exam.id].submittedAt || 'N/A'
+                            });
+                        } else {
+                            // Student didn't attempt this exam
+                            missedExams.push(exam);
+                        }
+                        pastExams.push(exam);
+                    }
+                }
+
+                // Sort by date (most recent first)
+                attemptedExams.sort((a, b) => new Date(b.date) - new Date(a.date));
+                missedExams.sort((a, b) => new Date(b.date) - new Date(a.date));
+                pastExams.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                // Build HTML for history cards
+                let historyHTML = '';
+
+                // Attempted Exams
+                historyHTML += `
+                    <div class="exam-history-card attempted-exams">
+                        <div class="exam-history-header">
+                            <i class="exam-history-icon fas fa-check-circle"></i>
+                            <span>Attempted Exams</span>
+                        </div>
+                        <div class="exam-history-body">
+                            ${attemptedExams.slice(0, 3).length > 0 ? attemptedExams.slice(0, 3).map(exam => `
+                                <div class="exam-history-item">
+                                    <div class="exam-history-title">${exam.title}</div>
+                                    <div class="exam-history-date">${formatDate(exam.date)}</div>
+                                </div>
+                            `).join('') : '<div class="exam-history-empty"><i class="fas fa-inbox"></i><p>No exams attempted yet</p></div>'}
+                        </div>
+                    </div>
+                `;
+
+                // Missed Exams
+                historyHTML += `
+                    <div class="exam-history-card missed-exams">
+                        <div class="exam-history-header">
+                            <i class="exam-history-icon fas fa-calendar-times"></i>
+                            <span>Missed Exams</span>
+                        </div>
+                        <div class="exam-history-body">
+                            ${missedExams.slice(0, 3).length > 0 ? missedExams.slice(0, 3).map(exam => `
+                                <div class="exam-history-item">
+                                    <div class="exam-history-title">${exam.title}</div>
+                                    <div class="exam-history-date">${formatDate(exam.date)}</div>
+                                </div>
+                            `).join('') : '<div class="exam-history-empty"><i class="fas fa-trophy"></i><p>No missed exams!</p></div>'}
+                        </div>
+                    </div>
+                `;
+
+                // Past Exams
+                historyHTML += `
+                    <div class="exam-history-card past-exams">
+                        <div class="exam-history-header">
+                            <i class="exam-history-icon fas fa-history"></i>
+                            <span>Past Exams</span>
+                        </div>
+                        <div class="exam-history-body">
+                            ${pastExams.slice(0, 3).length > 0 ? pastExams.slice(0, 3).map(exam => `
+                                <div class="exam-history-item">
+                                    <div class="exam-history-title">${exam.title}</div>
+                                    <div class="exam-history-date">${formatDate(exam.date)}</div>
+                                </div>
+                            `).join('') : '<div class="exam-history-empty"><i class="fas fa-clock"></i><p>No past exams</p></div>'}
+                        </div>
+                    </div>
+                `;
+
+                examHistoryContainer.innerHTML = historyHTML;
+
+            } catch (error) {
+                console.error('Error loading exam history:', error);
+                examHistoryContainer.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading exam history</p></div>';
+            }
+        }
+
+        // Attempt exam - FIXED to open in same tab
+        function attemptExam(examId) {
+            const exam = studentExams.find(e => e.id === examId);
+            if (!exam) {
+                alert('Exam not found');
+                return;
+            }
+            
+            // Store exam data in sessionStorage for exam.html
+            sessionStorage.setItem('currentExam', JSON.stringify(exam));
+            sessionStorage.setItem('student', JSON.stringify(currentStudent));
+            
+            // Open exam in SAME tab (not new tab)
+            window.location.href = 'exam.html';
+        }
+
+        // View exam details
+        function viewExamDetails(examId) {
+            const exam = studentExams.find(e => e.id === examId);
+            if (!exam) {
+                alert('Exam details not available');
+                return;
+            }
+            
+            const details = `
+                Exam Title: ${exam.title}
+                Subject: ${exam.subject}
+                Date: ${formatDate(exam.date)}
+                Time: ${exam.time}
+                Duration: ${exam.duration} minutes
+                Total Marks: ${exam.totalMarks || 100}
+                Questions: ${exam.questions?.length || 0}
+                Exam Type: ${exam.examType || 'Standard'}
+            `;
+            
+            alert(details);
+        }
+
+        // Update UI elements
+        function updateUI() {
+            // Placeholder for additional UI updates
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Logout button
+            logoutBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    // Clear all timers
+                    for (const timerId in examTimers) {
+                        clearInterval(examTimers[timerId]);
+                    }
+                    
+                    sessionStorage.clear();
+                    window.location.href = 'index.html';
+                }
+            });
+
+            // Term selector
+            termSelect.addEventListener('change', async function() {
+                currentTerm = this.value;
+                await loadStudentMarks(currentTerm);
+                await loadClassPosition(); // Recalculate position for selected term
+            });
+
+            // Auto-refresh data every 5 minutes
+            setInterval(async () => {
+                await loadUpcomingExams();
+                updateUI();
+            }, 5 * 60 * 1000);
+        }
+
+        // Utility Functions
+        function formatDate(dateString) {
+            if (!dateString) return '--';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function parseGrade(gradeString) {
+            if (!gradeString) return null;
+            try {
+                return JSON.parse(gradeString);
+            } catch (e) {
+                // Handle string grades like "EE1", "ME2", etc.
+                const gradeMap = {
+                    'EE1': { code: 'EE1', category: 'Exceeding Expectation', gpa: 4.0, range: '90-100' },
+                    'EE2': { code: 'EE2', category: 'Exceeding Expectation', gpa: 3.5, range: '75-89' },
+                    'ME1': { code: 'ME1', category: 'Meeting Expectation', gpa: 3.0, range: '58-74' },
+                    'ME2': { code: 'ME2', category: 'Meeting Expectation', gpa: 2.5, range: '41-57' },
+                    'AE': { code: 'AE', category: 'Approaching Expectation', gpa: 2.0, range: '0-40' }
+                };
+                return gradeMap[gradeString] || { code: gradeString, category: 'Unknown', gpa: 0, range: '--' };
+            }
+        }
+
+        function getGradeClass(gradeCode) {
+            if (!gradeCode) return '';
+            if (gradeCode.startsWith('EE')) return 'grade-ee';
+            if (gradeCode.startsWith('ME')) return 'grade-me';
+            return 'grade-ae';
+        }
+
+        function getGradeFromScore(score) {
+            if (score >= 90) return 'EE1';
+            if (score >= 75) return 'EE2';
+            if (score >= 58) return 'ME1';
+            if (score >= 41) return 'ME2';
+            return 'AE';
+        }
+
+        function getTermName(term) {
+            const termNames = {
+                'term1': 'Term 1',
+                'term2': 'Term 2',
+                'term3': 'Term 3'
+            };
+            return termNames[term] || term;
+        }
+
+        function showTermInfo(message) {
+            termInfo.textContent = message;
+            termInfo.classList.add('show');
+        }
+
+        function hideTermInfo() {
+            termInfo.classList.remove('show');
+        }
+
+        function resetStatistics() {
+            overallAverage.textContent = '--';
+            overallGrade.textContent = '--';
+            bestSubject.textContent = '--';
+            bestSubjectScore.textContent = '--';
+            totalSubjects.textContent = '0';
+            classPosition.textContent = '--';
+        }
+
+        function getNumberSuffix(number) {
+            if (number >= 11 && number <= 13) return 'th';
+            switch (number % 10) {
+                case 1: return 'st';
+                case 2: return 'nd';
+                case 3: return 'rd';
+                default: return 'th';
+            }
+        }
+
+        function showError(message) {
+            alert(`Error: ${message}`);
+        }
+
+        // Prevent back button from going to login page
+        window.addEventListener('popstate', function(event) {
+            window.location.href = 'home.html';
+        });
+
+        // Add a history entry to prevent back navigation to login
+        history.pushState(null, null, window.location.href);
+        window.onpopstate = function(event) {
+            history.go(1);
+        };
+    </script>
+</body>
+</html>

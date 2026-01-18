@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - St. George Mixed Secondary School</title>
+    <!-- Firebase SDK v9 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+        import { getDatabase } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCdMwsWwRII2iu6agbYB5LzzdW3Mg5lzt4",
+            authDomain: "st-george-school-sikri.firebaseapp.com",
+            databaseURL: "https://st-george-school-sikri-default-rtdb.firebaseio.com",
+            projectId: "st-george-school-sikri",
+            storageBucket: "st-george-school-sikri.firebasestorage.app",
+            messagingSenderId: "910298300580",
+            appId: "1:910298300580:web:3c30daadc583e8916da631",
+            measurementId: "G-2WKGQTLFS3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        window.firebaseDatabase = database;
+    </script>
+    <style>
+        :root {
+            --primary-blue: #1a365d;
+            --secondary-blue: #2d50a1;
+            --accent-gold: #d4af37;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #495057;
+            --success-green: #28a745;
+            --error-red: #dc3545;
+            --warning-orange: #ffc107;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.15);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.2);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+            color: var(--dark-gray);
+        }
+
+        .login-wrapper {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            min-height: 600px;
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Left Panel - School Info */
+        .school-info {
+            flex: 1;
+            background: linear-gradient(rgba(26, 54, 93, 0.9), rgba(26, 54, 93, 0.95)), 
+                        url('https://sgmss.sc.ke/wp-content/uploads/2023/06/WhatsApp-Image-2023-02-10-at-18.36.21.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .school-info::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(26, 54, 93, 0.7), rgba(45, 80, 161, 0.7));
+            z-index: 1;
+        }
+
+        .school-info > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo-container {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .school-logo {
+            height: 80px;
+            width: auto;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+            transition: var(--transition);
+        }
+
+        .school-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .school-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 0.5px;
+        }
+
+        .school-motto {
+            font-size: 1.1rem;
+            font-style: italic;
+            opacity: 0.9;
+            margin-top: 10px;
+            font-weight: 300;
+            color: var(--accent-gold);
+        }
+
+        .school-description {
+            margin-top: 30px;
+            font-size: 1rem;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        .features-list {
+            margin-top: 40px;
+            list-style: none;
+        }
+
+        .features-list li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+
+        .features-list i {
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+        }
+
+        /* Right Panel - Login Form */
+        .login-form-section {
+            flex: 1;
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+        }
+
+        .welcome-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .welcome-header h1 {
+            color: var(--primary-blue);
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .welcome-header p {
+            color: var(--dark-gray);
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .login-form {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary-blue);
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-container {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            transition: var(--transition);
+            border: 2px solid var(--medium-gray);
+        }
+
+        .input-container:focus-within {
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(45, 80, 161, 0.1);
+        }
+
+        .input-container.error {
+            border-color: var(--error-red);
+        }
+
+        .input-container.success {
+            border-color: var(--success-green);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--dark-gray);
+            font-size: 1.1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            color: var(--dark-gray);
+            background: white;
+            transition: var(--transition);
+        }
+
+        .form-input::placeholder {
+            color: #adb5bd;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--dark-gray);
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px;
+            transition: var(--transition);
+        }
+
+        .password-toggle:hover {
+            color: var(--secondary-blue);
+        }
+
+        .form-feedback {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            display: none;
+        }
+
+        .form-feedback.error {
+            display: flex;
+            background: #ffe6e9;
+            color: var(--error-red);
+            border-left: 3px solid var(--error-red);
+        }
+
+        .form-feedback.success {
+            display: flex;
+            background: #e8f5e9;
+            color: var(--success-green);
+            border-left: 3px solid var(--success-green);
+        }
+
+        .form-feedback.info {
+            display: flex;
+            background: #e3f2fd;
+            color: var(--secondary-blue);
+            border-left: 3px solid var(--secondary-blue);
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 10px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .login-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            background: linear-gradient(135deg, var(--secondary-blue), #3a5fc9);
+        }
+
+        .login-button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .login-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        .loading .spinner {
+            display: block;
+        }
+
+        .loading .button-text {
+            display: none;
+        }
+
+        .help-section {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid var(--medium-gray);
+            text-align: center;
+        }
+
+        .help-text {
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .contact-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--medium-gray);
+            color: var(--dark-gray);
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .contact-button:hover {
+            background: #dee2e6;
+            transform: translateY(-1px);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .login-wrapper {
+                flex-direction: column;
+                max-width: 500px;
+            }
+
+            .school-info {
+                padding: 30px;
+                min-height: 300px;
+            }
+
+            .login-form-section {
+                padding: 40px 30px;
+            }
+
+            .welcome-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .school-name {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .login-wrapper {
+                border-radius: var(--radius-md);
+            }
+
+            .school-info {
+                padding: 25px;
+            }
+
+            .login-form-section {
+                padding: 30px 20px;
+            }
+
+            .welcome-header h1 {
+                font-size: 1.6rem;
+            }
+
+            .form-input {
+                padding: 14px 14px 14px 45px;
+                font-size: 15px;
+            }
+
+            .login-button {
+                padding: 16px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-wrapper">
+        <!-- Left Panel - School Information -->
+        <div class="school-info">
+            <div class="logo-container">
+                <img src="https://sgmss.sc.ke/wp-content/uploads/elementor/thumbs/PNG-Logo-qchy02pckq3s0vk60xdmatrc6m4wqee1pn7vw5dkw0.png" 
+                     alt="St. George Mixed Secondary School Logo" 
+                     class="school-logo">
+                <h1 class="school-name">St. George Mixed Secondary School</h1>
+                <p class="school-motto">"Our Light Shines"</p>
+            </div>
+
+            <p class="school-description">
+                Welcome to our secure student portal. Access your academic records, 
+                exam schedules, and learning resources in a protected environment 
+                designed for your educational success.
+            </p>
+
+            <ul class="features-list">
+                <li><i class="fas fa-shield-alt"></i> Secure & Encrypted Access</li>
+                <li><i class="fas fa-chart-line"></i> Real-time Academic Progress</li>
+                <li><i class="fas fa-calendar-alt"></i> Exam Schedule & Notifications</li>
+                <li><i class="fas fa-book-open"></i> Learning Resources</li>
+                <li><i class="fas fa-user-graduate"></i> Personalized Student Profile</li>
+            </ul>
+        </div>
+
+        <!-- Right Panel - Login Form -->
+        <div class="login-form-section">
+            <div class="welcome-header">
+                <h1>Student Portal Login</h1>
+                <p>Enter your credentials to access your academic dashboard</p>
+            </div>
+
+            <form class="login-form" id="loginForm">
+                <!-- Admission Number Field -->
+                <div class="form-group">
+                    <label for="admissionNumber" class="form-label">
+                        <i class="fas fa-id-card"></i> Admission Number
+                    </label>
+                    <div class="input-container" id="admissionContainer">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" 
+                               id="admissionNumber" 
+                               class="form-input" 
+                               placeholder="ADM-2026-001" 
+                               required
+                               autocomplete="off"
+                               autocapitalize="characters">
+                    </div>
+                    <div class="form-feedback" id="admissionFeedback">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Format: ADM-YYYY-NUMBER (e.g., ADM-2026-001)</span>
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-key"></i> Password
+                    </label>
+                    <div class="input-container" id="passwordContainer">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" 
+                               id="password" 
+                               class="form-input" 
+                               placeholder="Enter your password" 
+                               required
+                               autocomplete="off">
+                        <button type="button" class="password-toggle" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-feedback error" id="passwordFeedback">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Incorrect password. Please try again.</span>
+                    </div>
+                    <div class="form-feedback info" id="accountFeedback">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Admission number not found. Please contact system administrator.</span>
+                    </div>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="login-button" id="loginButton">
+                    <div class="spinner"></div>
+                    <span class="button-text">
+                        <i class="fas fa-sign-in-alt"></i> Sign In to Portal
+                    </span>
+                </button>
+            </form>
+
+            <div class="help-section">
+                <p class="help-text">
+                    <i class="fas fa-life-ring"></i> Need assistance with login?
+                </p>
+                <a href="#" class="contact-button" id="contactAdmin">
+                    <i class="fas fa-headset"></i> Contact System Administrator
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { ref, get } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
+
+        // DOM Elements
+        const loginForm = document.getElementById('loginForm');
+        const admissionInput = document.getElementById('admissionNumber');
+        const passwordInput = document.getElementById('password');
+        const togglePasswordBtn = document.getElementById('togglePassword');
+        const loginButton = document.getElementById('loginButton');
+        const admissionContainer = document.getElementById('admissionContainer');
+        const passwordContainer = document.getElementById('passwordContainer');
+        const admissionFeedback = document.getElementById('admissionFeedback');
+        const passwordFeedback = document.getElementById('passwordFeedback');
+        const accountFeedback = document.getElementById('accountFeedback');
+        const contactAdminBtn = document.getElementById('contactAdmin');
+
+        // State management
+        let isCheckingAdmission = false;
+        let admissionExists = false;
+
+        // Toggle password visibility
+        togglePasswordBtn.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.innerHTML = type === 'password' 
+                ? '<i class="fas fa-eye"></i>' 
+                : '<i class="fas fa-eye-slash"></i>';
+        });
+
+        // Admission number validation and auto-check
+        admissionInput.addEventListener('input', debounce(async function(e) {
+            const value = e.target.value.trim().toUpperCase();
+            
+            // Reset states
+            admissionContainer.classList.remove('error', 'success');
+            admissionFeedback.classList.remove('error', 'success', 'info');
+            passwordFeedback.classList.remove('error');
+            accountFeedback.classList.remove('info');
+            accountFeedback.style.display = 'none';
+            
+            // Check basic format - only check if it starts with ADM-
+            if (value && !value.startsWith('ADM-')) {
+                admissionContainer.classList.add('error');
+                admissionFeedback.classList.add('error');
+                admissionFeedback.querySelector('span').textContent = 'Admission number must start with ADM-';
+                admissionFeedback.style.display = 'flex';
+                return;
+            }
+            
+            // Check if admission exists in database
+            if (value && value.startsWith('ADM-')) {
+                isCheckingAdmission = true;
+                const exists = await checkAdmissionExists(value);
+                isCheckingAdmission = false;
+                
+                if (exists) {
+                    admissionContainer.classList.add('success');
+                    admissionExists = true;
+                    admissionFeedback.classList.add('success');
+                    admissionFeedback.querySelector('span').textContent = '✓ Admission number verified';
+                    admissionFeedback.style.display = 'flex';
+                    
+                    // Auto-focus password field
+                    setTimeout(() => passwordInput.focus(), 300);
+                } else {
+                    admissionContainer.classList.add('error');
+                    admissionExists = false;
+                    admissionFeedback.classList.add('error');
+                    admissionFeedback.querySelector('span').textContent = 'Admission number not found';
+                    admissionFeedback.style.display = 'flex';
+                }
+            }
+        }, 500));
+
+        // Password field focus
+        passwordInput.addEventListener('focus', function() {
+            if (admissionExists) {
+                passwordContainer.classList.add('success');
+            }
+        });
+
+        // Form submission
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const admissionNumber = admissionInput.value.trim().toUpperCase();
+            const password = passwordInput.value.trim();
+            
+            // Basic validation
+            if (!admissionNumber) {
+                showError(admissionContainer, admissionFeedback, 'Please enter admission number');
+                admissionInput.focus();
+                return;
+            }
+            
+            if (!admissionNumber.startsWith('ADM-')) {
+                showError(admissionContainer, admissionFeedback, 'Admission number must start with ADM-');
+                admissionInput.focus();
+                return;
+            }
+            
+            if (!password) {
+                showError(passwordContainer, passwordFeedback, 'Please enter password');
+                passwordInput.focus();
+                return;
+            }
+            
+            // Start loading
+            setLoading(true);
+            
+            try {
+                // Search for student in database using CORRECT structure
+                const student = await findStudentInDatabase(admissionNumber, password);
+                
+                if (student) {
+                    // Success - store and redirect
+                    sessionStorage.setItem('student', JSON.stringify(student));
+                    sessionStorage.setItem('lastLogin', new Date().toISOString());
+                    
+                    // Show success state
+                    passwordContainer.classList.add('success');
+                    passwordContainer.classList.remove('error');
+                    passwordFeedback.style.display = 'none';
+                    
+                    // Redirect after short delay
+                    setTimeout(() => {
+                        window.location.href = 'home.html';
+                    }, 800);
+                } else {
+                    // Check if admission exists but password is wrong
+                    const admissionExists = await checkAdmissionExists(admissionNumber);
+                    
+                    if (admissionExists) {
+                        // Wrong password
+                        showError(passwordContainer, passwordFeedback, 'Incorrect password. Please try again.');
+                        accountFeedback.style.display = 'none';
+                        passwordInput.focus();
+                        passwordInput.select();
+                    } else {
+                        // Admission not found
+                        showError(admissionContainer, admissionFeedback, 'Admission number not found in system');
+                        accountFeedback.style.display = 'flex';
+                        admissionInput.focus();
+                        admissionInput.select();
+                    }
+                    
+                    // Shake animation for error
+                    loginForm.classList.add('shake');
+                    setTimeout(() => loginForm.classList.remove('shake'), 500);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError(admissionContainer, admissionFeedback, 'Connection error. Please try again.');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // Contact admin button
+        contactAdminBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Please contact the school administration office or your class teacher for login assistance.');
+        });
+
+        // Firebase Functions
+        async function checkAdmissionExists(admissionNumber) {
+            const db = window.firebaseDatabase;
+            
+            try {
+                // Check all grade levels: grade10, grade11, grade12
+                const grades = ['grade10', 'grade11', 'grade12'];
+                
+                for (const grade of grades) {
+                    const gradeRef = ref(db, `students/${grade}`);
+                    const gradeSnapshot = await get(gradeRef);
+                    
+                    if (gradeSnapshot.exists()) {
+                        const gradeData = gradeSnapshot.val();
+                        
+                        // Check each stream in the grade
+                        for (const stream in gradeData) {
+                            const streamData = gradeData[stream];
+                            
+                            // Check each student in the stream
+                            for (const studentId in streamData) {
+                                const student = streamData[studentId];
+                                if (student.admissionNumber === admissionNumber) {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+                return false;
+            } catch (error) {
+                console.error('Database error:', error);
+                throw error;
+            }
+        }
+
+        async function findStudentInDatabase(admissionNumber, password) {
+            const db = window.firebaseDatabase;
+            
+            try {
+                // Check all grade levels
+                const grades = ['grade10', 'grade11', 'grade12'];
+                
+                for (const grade of grades) {
+                    const gradeRef = ref(db, `students/${grade}`);
+                    const gradeSnapshot = await get(gradeRef);
+                    
+                    if (gradeSnapshot.exists()) {
+                        const gradeData = gradeSnapshot.val();
+                        
+                        // Check each stream in the grade
+                        for (const stream in gradeData) {
+                            const streamData = gradeData[stream];
+                            
+                            // Check each student in the stream
+                            for (const studentId in streamData) {
+                                const student = streamData[studentId];
+                                
+                                // Handle password comparison (could be string or number)
+                                const studentPassword = student.password;
+                                const isPasswordMatch = 
+                                    studentPassword == password || 
+                                    studentPassword.toString() === password;
+                                
+                                if (student.admissionNumber === admissionNumber && isPasswordMatch) {
+                                    // Remove password from returned object for security
+                                    const { password: _, ...studentWithoutPassword } = student;
+                                    return studentWithoutPassword;
+                                }
+                            }
+                        }
+                    }
+                }
+                return null;
+            } catch (error) {
+                console.error('Database error:', error);
+                throw error;
+            }
+        }
+
+        // Utility Functions
+        function showError(container, feedback, message) {
+            container.classList.add('error');
+            container.classList.remove('success');
+            if (feedback) {
+                feedback.querySelector('span').textContent = message;
+                feedback.style.display = 'flex';
+            }
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loginButton.classList.add('loading');
+                loginButton.disabled = true;
+            } else {
+                loginButton.classList.remove('loading');
+                loginButton.disabled = false;
+            }
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Auto-capitalize admission number
+        admissionInput.addEventListener('input', function(e) {
+            this.value = this.value.toUpperCase();
+        });
+
+        // Focus admission input on load
+        window.addEventListener('load', () => {
+            setTimeout(() => admissionInput.focus(), 100);
+        });
+
+        // Enter key navigation
+        admissionInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (this.value.trim()) {
+                    passwordInput.focus();
+                }
+            }
+        });
+
+        passwordInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                loginForm.requestSubmit();
+            }
+        });
+
+        // Test credentials placeholder hint
+        admissionInput.addEventListener('focus', function() {
+            if (this.value === '') {
+                this.placeholder = 'ADM-2026-001';
+            }
+        });
+
+        admissionInput.addEventListener('blur', function() {
+            this.placeholder = 'ADM-2026-001';
+        });
+    </script>
+</body>
+</html>
